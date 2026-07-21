@@ -1,12 +1,11 @@
-import asyncio
-from model.movie import Movie
-from scraper.page_actions import get_movie_info
-from utils.helpers import id_aleatorio
-from config import settings
-from process_progress.id_progress import ProgressManager
-from model.MediaWithOrderID import MediaWithOrderID 
 
-async def main():
+from src.model.movie import Movie
+from src.scraper.page_actions import get_movie_info
+from src.config import settings
+from src.process_progress.id_progress import ProgressManager
+from src.model.MediaWithOrderID import MediaWithOrderID 
+
+async def scraper_service():
     progress_manager = ProgressManager()
     encontrado = False
     i = 0
@@ -39,11 +38,8 @@ async def main():
         if info_movie and isinstance(info_movie, Movie):
             print(f'\n✅ Pelicula: {info_movie.title}, categorias: {info_movie.categorys}, descripcion: {info_movie.description}, url: {info_movie.video_url}')
             encontrado = True
-            input("Presiona Enter para continuar...")
+            #Implentar el registro de 
 
         progress_manager.increment_progress()
 
-    input("Presiona Enter para terminar...")
-
-if True:
-    asyncio.run(main())
+    

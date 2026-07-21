@@ -1,5 +1,5 @@
 from playwright.async_api import async_playwright
-from config import settings
+from src.config import settings
 
 async def create_browser_and_page():
     """

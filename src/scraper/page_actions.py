@@ -1,8 +1,8 @@
 import gc
-from scraper.browser import create_browser_and_page
-from scraper.interceptors import extract_spanish_content, extract_next_data_from_page  # Importamos las nuevas
-from model.movie import Movie
-from model.MediaWithOrderID import MediaWithOrderID
+from src.scraper.browser import create_browser_and_page
+from src.scraper.interceptors import extract_spanish_content, extract_next_data_from_page  # Importamos las nuevas
+from src.model.movie import Movie
+from src.model.MediaWithOrderID import MediaWithOrderID
 
 
 async def get_movie_info(page_url, timeout=10):
