@@ -1,54 +1,41 @@
-import json
-import os
-
-default_path = './progress.json'
-pivot_progress = 50000
+# progress_manager.py
+from src.config.database.monogo_conexion import get_progress_collection
 
 class ProgressManager:
-    def __init__(self, path : str = None, pivot_id : int = None, progress_id : int = None):
-        self.path = path if path is not None else default_path
-        self.pivot_id = pivot_id if pivot_id is not None else pivot_progress
-        self.progress_id = progress_id if progress_id is not None else 0
-        self.load_progress()
-        
+    def __init__(self, pivot_id: int = 50000, progress_id: int = 0):
+        self.pivot_id = pivot_id
+        self.progress_id = progress_id
+        self.collection = get_progress_collection()   # colección 'progreso'
+        self.load_progress()                 # carga desde DB
 
-    def create_progress_file(self) -> None:
-        with open(self.path, 'w') as file:
-            json.dump({"pivot_id": self.pivot_id, "progress_id": self.progress_id}, file)
+    def load_progress(self):
+        """Carga los valores desde MongoDB. Si no existe, los crea."""
+        doc = self.collection.find_one({"_id": "progreso_actual"})
+        if doc:
+            self.pivot_id = int(doc.get("pivot_id", self.pivot_id))
+            self.progress_id = int(doc.get("progress_id", 0))
+        else:
+            # No hay documento: se crea con los valores actuales
+            self.save_progress()
 
-    def load_progress(self) -> int:
-        if not os.path.exists(self.path):
-            self.create_progress_file()
-
-
-        with open(self.path, 'r') as file:
-            try:
-                data = json.load(file)
-                self.pivot_id = int(data.get("pivot_id", self.pivot_id))
-                self.progress_id = int(data.get("progress_id", 0))
-                return self.progress_id
-            except json.JSONDecodeError:
-                self.progress_id = 0
-                self.create_progress_file()
-
-    def save_progress(self) -> None:
-        with open(self.path, "w") as file:
-            json.dump(
-                {
-                    "pivot_id": int(self.pivot_id),
-                    "progress_id": int(self.progress_id)
-                },
-                file,
-                indent=4
-            )
+    def save_progress(self):
+        """Guarda (upsert) el progreso actual en MongoDB."""
+        self.collection.update_one(
+            {"_id": "progreso_actual"},
+            {"$set": {
+                "pivot_id": self.pivot_id,
+                "progress_id": self.progress_id
+            }},
+            upsert=True
+        )
 
     def get_progress_id(self) -> int:
         return self.progress_id
 
-    def increment_progress(self, increment=1) -> None:
+    def increment_progress(self, increment: int = 1) -> None:
         self.progress_id += increment
         self.save_progress()
-    
+
     def reset(self) -> None:
         self.progress_id = 0
         self.save_progress()

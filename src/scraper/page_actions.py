@@ -72,3 +72,7 @@ async def get_movie_info(page_url, timeout=10):
         if playwright:
             await playwright.stop()
         gc.collect()
+
+
+def get_series_info():
+    print("Implementar en un futuro")
