@@ -9,10 +9,15 @@ router = APIRouter(prefix="/scraper", tags=["Scraper"])
 scraper_running = {"activo": False}
 scraper_tasks = {}
 
-
-
-@router.get("/analisis")
-async def scraper_analisis():
+@router.post("/analisis")
+@router.post("/analisis/{max_duration_seconds}")
+async def scraper_analisis(max_duration_seconds: int = 60):
+    """
+    max_duration_seconds: tiempo máximo (en segundos) que se le permite
+    correr al scraper en este ciclo. Default: 3600 (1 hora).
+    CronJobs puede pasarlo como query param si quieres variarlo por hora
+    programada, ej: /scraper/analisis?max_duration_seconds=1800
+    """
     global scraper_running
 
     if scraper_running["activo"]:
@@ -24,14 +29,14 @@ async def scraper_analisis():
 
     thread = threading.Thread(
         target=run_scraper_en_thread,
-        args=(scraper_tasks, scraper_running, task_id),
+        args=(scraper_tasks, scraper_running, task_id, max_duration_seconds),
         daemon=True
     )
     thread.start()
 
     return {
         "task_id": task_id,
-        "message": "Scraper iniciado en segundo plano"
+        "message": f"Scraper iniciado en segundo plano (máx {max_duration_seconds}s)"
     }
 
 
@@ -40,3 +45,12 @@ async def get_status(task_id: str):
     if task_id not in scraper_tasks:
         return {"error": "Task not found"}
     return scraper_tasks[task_id]
+
+
+@router.get("/keep-alive")
+async def keep_alive():
+    """
+    Endpoint aparte, solo para que CronJobs mantenga vivo el hosting.
+    No toca el flag scraper_running ni arranca nada del scraper.
+    """
+    return {"status": "ok"}

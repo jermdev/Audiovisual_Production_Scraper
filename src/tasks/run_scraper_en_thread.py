@@ -2,11 +2,13 @@ import sys
 from src.service.scraper_service import scraper_service
 import asyncio
 
-def liberar_flag():
-    
-    return False
 
-def run_scraper_en_thread(scraper_tasks:dict, scraper_running: dict, task_id: str):
+def run_scraper_en_thread(
+    scraper_tasks: dict,
+    scraper_running: dict,
+    task_id: str,
+    max_duration_seconds: float | None = None,
+):
     """
     Corre scraper_service() en un hilo separado, con su propio
     event loop Proactor (necesario en Windows para que Playwright
@@ -19,11 +21,19 @@ def run_scraper_en_thread(scraper_tasks:dict, scraper_running: dict, task_id: st
     asyncio.set_event_loop(loop)
 
     try:
-        loop.run_until_complete(scraper_service())
-        scraper_tasks[task_id]["status"] = "completed"
+        resultado = loop.run_until_complete(
+            scraper_service(max_duration_seconds=max_duration_seconds)
+        )
+
+        # Con el loop actual, la única forma de terminar es por tiempo
+        # agotado (o una excepción). Si en el futuro agregas otra condición
+        # de parada natural, distíngela aquí.
+        scraper_tasks[task_id]["status"] = "stopped_by_timeout"
+        scraper_tasks[task_id]["result"] = resultado
+
     except Exception as e:
         scraper_tasks[task_id]["status"] = "error"
         scraper_tasks[task_id]["error"] = str(e)
     finally:
-        scraper_running["activo"] = liberar_flag()
+        scraper_running["activo"] = False
         loop.close()
