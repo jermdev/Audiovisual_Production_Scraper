@@ -10,8 +10,8 @@ scraper_running = {"activo": False}
 scraper_tasks = {}
 
 @router.post("/analisis")
-@router.post("/analisis/{max_duration_seconds}")
-async def scraper_analisis(max_duration_seconds: int = 60):
+@router.post("/analisis/{show_type}/{max_duration_seconds}")
+async def scraper_analisis(max_duration_seconds: int = 60, show_type: str = "movie" ):
     """
     max_duration_seconds: tiempo máximo (en segundos) que se le permite
     correr al scraper en este ciclo. Default: 3600 (1 hora).
@@ -29,7 +29,7 @@ async def scraper_analisis(max_duration_seconds: int = 60):
 
     thread = threading.Thread(
         target=run_scraper_en_thread,
-        args=(scraper_tasks, scraper_running, task_id, max_duration_seconds),
+        args=(scraper_tasks, scraper_running, task_id, max_duration_seconds, show_type),
         daemon=True
     )
     thread.start()

@@ -1,5 +1,5 @@
 import sys
-from src.service.scraper_service import scraper_service
+from src.service.ContentWorkFlowManager import ContentWorkFlowManager
 import asyncio
 
 
@@ -8,6 +8,7 @@ def run_scraper_en_thread(
     scraper_running: dict,
     task_id: str,
     max_duration_seconds: float | None = None,
+    show_type: str | None = None
 ):
     """
     Corre scraper_service() en un hilo separado, con su propio
@@ -22,7 +23,7 @@ def run_scraper_en_thread(
 
     try:
         resultado = loop.run_until_complete(
-            scraper_service(max_duration_seconds=max_duration_seconds)
+            ContentWorkFlowManager(max_duration_seconds=max_duration_seconds, TypeShow=show_type)
         )
 
         # Con el loop actual, la única forma de terminar es por tiempo
