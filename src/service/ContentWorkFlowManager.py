@@ -5,6 +5,7 @@ from src.service.NotificacionService import NotificacionService
 from src.utils.report import build_report_message
 from src.config.telegram_settings import BOT_TOKEN, CHAT_ID
 from src.service.MessengerTelegram import MessengerTelegram
+from src.service.RegistrarMovieService import RegistrarMovieService
 
 async def ContentWorkFlowManager(max_duration_seconds: float | None = None, TypeShow: str = "movie"):
 
@@ -16,6 +17,7 @@ async def ContentWorkFlowManager(max_duration_seconds: float | None = None, Type
     
     intentos = 0
     encontrados: list[Show] = []
+    registrar_service = RegistrarMovieService()
 
     while not time_listener.tiempo_agotado():
         intentos += 1
@@ -30,8 +32,12 @@ async def ContentWorkFlowManager(max_duration_seconds: float | None = None, Type
                 f'\n✅ Pelicula: {show_responst.title}, categorias: {show_responst.categorys}, '
                 f'descripcion: {show_responst.description}, url: {show_responst.get_stream_url()}'
             )
-        
-            # registrar el show responst
+
+            try:
+                registro = await registrar_service.registrar_show(show_responst)
+                print(f"Registro de película: {registro}")
+            except Exception as exc:
+                print(f"Error registrando película: {exc}")
 
     print(
         f"\n⏱️ Ciclo terminado. Tiempo agotado: {time_listener.tiempo_agotado()}. "
