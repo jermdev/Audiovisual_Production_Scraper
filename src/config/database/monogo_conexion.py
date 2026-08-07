@@ -30,3 +30,8 @@ def get_progress_collection():
     # Nombre de la colección: puedes ponerlo fijo o tomarlo de .env
     collection_name = os.getenv('PROGRESS_COLLECTION', 'progreso')
     return db[collection_name]
+
+def get_movies_collection():
+    db = get_database()
+    collection_name = os.getenv('MOVIE_COLLECTION', 'movies')
+    return db[collection_name]
