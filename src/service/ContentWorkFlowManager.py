@@ -3,7 +3,8 @@ from src.model.Show import Show
 from src.utils.listener_time import ListenerTime
 from src.service.NotificacionService import NotificacionService
 from src.utils.report import build_report_message
-from src.config.sender_addressee_confing import SENDER, ADDRESSEE
+from src.config.telegram_settings import BOT_TOKEN, CHAT_ID
+from src.service.MessengerTelegram import MessengerTelegram
 
 async def ContentWorkFlowManager(max_duration_seconds: float | None = None, TypeShow: str = "movie"):
 
@@ -38,14 +39,16 @@ async def ContentWorkFlowManager(max_duration_seconds: float | None = None, Type
     )
 
     #Enviar reporte
-    notificacionService = NotificacionService()
-
+    print("Token:", BOT_TOKEN, "Chat ID:", CHAT_ID)
+    notificacionService = NotificacionService(MessengerTelegram(BOT_TOKEN, CHAT_ID))
     message = build_report_message(encontrados=encontrados, execute_time=execute_time, intentos=intentos, type_show=TypeShow)
 
-    if SENDER is not None and ADDRESSEE is not None:
+    if BOT_TOKEN is not None and CHAT_ID is not None:
         try:
-            notificacionService.sendMessage(sender=SENDER, addressee=ADDRESSEE, body=message)
-            print("notificación enviada")
+
+            result = await notificacionService.sendMessage(body=message)
+            print(f"Reporte enviado: result={result}")
+            # print("notificación enviada")
         except Exception as e:
             print(f"Error al enviar reporte: {e}")
     else :
