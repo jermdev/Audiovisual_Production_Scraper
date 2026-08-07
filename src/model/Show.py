@@ -31,19 +31,7 @@ class Show(ABC):
     @property
     def categorys(self) -> list:
         return self._categorys
-
-    def to_dict(self) -> dict:
-        return {
-            "original_id": self.original_id,
-            "alfaNumeric_id": self.alfaNumeric_id,
-            "title": self.title,
-            "description": self.description,
-            "poster_horizontal_url": self.poster_horizontal_url,
-            "poster_vertical_url": self.poster_vertical_url,
-            "categorys": self.categorys,
-            "stream_url": self.get_stream_url(),
-        }
-
+    
     @abstractmethod
     def get_stream_url(self) -> str:
         pass

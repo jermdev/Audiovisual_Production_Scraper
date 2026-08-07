@@ -34,7 +34,7 @@ async def ContentWorkFlowManager(max_duration_seconds: float | None = None, Type
             )
 
             try:
-                registro = await registrar_service.registrar_show(show_responst)
+                registro = await registrar_service.register_movie(show_responst)
                 print(f"Registro de película: {registro}")
             except Exception as exc:
                 print(f"Error registrando película: {exc}")
