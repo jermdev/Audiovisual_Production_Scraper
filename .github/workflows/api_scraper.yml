@@ -1,0 +1,51 @@
+name: Movie Scraper
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+
+  workflow_dispatch:
+
+jobs:
+  scraper:
+    runs-on: ubuntu-latest
+
+    env:
+      BASE_URL: ${{ secrets.BASE_URL }}
+      WAIT_UNTIL: ${{ secrets.WAIT_UNTIL }}
+      HEADLESS: ${{ secrets.HEADLESS }}
+      DEVICE_NAME: ${{ secrets.DEVICE_NAME }}
+      BROWSER_ARGS: ${{ secrets.BROWSER_ARGS }}
+      
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_NAME: ${{ secrets.DATABASE_NAME }}
+      PROGRESS_COLLECTION: ${{ secrets.PROGRESS_COLLECTION }}
+      
+      DINOMOVIE_API_BASE_URL: ${{ secrets.DINOMOVIE_API_BASE_URL }}
+      
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright
+        run: |
+          playwright install --with-deps chromium
+
+      - name: Run scraper
+        run: |
+          python -m src.actions.Scraper_Action
