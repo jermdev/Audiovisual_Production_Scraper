@@ -2,7 +2,7 @@ name: Movie Scraper
 
 on:
   schedule:
-    - cron: "0 5 * * *"
+    - cron: "0 16 * * 0"
 
   workflow_dispatch:
 
@@ -18,9 +18,12 @@ jobs:
       BROWSER_ARGS: ${{ secrets.BROWSER_ARGS }}
       
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      DATABASE_NAME: ${{ secrets.DATABASE_NAME }}
+      DATABASE_PROGRESS_NAME: ${{ secrets.DATABASE_PROGRESS_NAME }}
       PROGRESS_COLLECTION: ${{ secrets.PROGRESS_COLLECTION }}
       
+      DATABASE_MOVIEAPP_NAME: ${{secrets.DATABASE_MOVIEAPP_NAME}}
+      UPDATE_MOVIE_COLLECTION: ${{secrets.UPDATE_MOVIE_COLLECTION}}
+
       DINOMOVIE_API_BASE_URL: ${{ secrets.DINOMOVIE_API_BASE_URL }}
       
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -48,4 +51,4 @@ jobs:
 
       - name: Run scraper
         run: |
-          python -m src.actions.Scraper_Action
+          python -m src.actions.update_Movies_Action

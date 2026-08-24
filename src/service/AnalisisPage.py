@@ -1,7 +1,7 @@
 
 from src.service.scraper_service import scraper_service
 from src.config import settings
-from src.process_progress.id_progress import ProgressManager
+from repository.process_progress.id_progress import ProgressManager
 
 async def analisisPage( TypeShow:str = "Movie"):
     progress_manager = ProgressManager()

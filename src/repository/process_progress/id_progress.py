@@ -6,7 +6,7 @@ class ProgressManager:
         self.pivot_id = pivot_id
         self.progress_id = progress_id
         self.collection = get_progress_collection()   # colección 'progreso'
-        self.load_progress()                 # carga desde DB
+        self.load_progress()              # carga desde DB
 
     def load_progress(self):
         """Carga los valores desde MongoDB. Si no existe, los crea."""
