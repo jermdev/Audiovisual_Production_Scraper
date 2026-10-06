@@ -9,7 +9,7 @@ class DinoMovieClient:
         self._session = None
 
     async def get_sesion(self) -> aiohttp.ClientSession:
-        if self._session is None or self._session.close:
+        if self._session is None or self._session.closed:
             headers = {
                 "Authorization": f"Bearer {self.api_key}",
                 "Content-Type": "application/json"
@@ -17,8 +17,8 @@ class DinoMovieClient:
             self._session = aiohttp.ClientSession(headers=headers)
         return self._session
 
-    async def close(self) :
-        if self._session and not self._session.close:
+    async def close(self):
+        if self._session and not self._session.closed:
             await self._session.close()
 
     async def create_movie(self, movie_data):

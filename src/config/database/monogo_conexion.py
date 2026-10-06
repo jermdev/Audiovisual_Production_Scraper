@@ -41,3 +41,9 @@ def get_moviesApp_collection():
     db = get_database_movieApp()
     collection_name = os.getenv('UPDATE_MOVIE_COLLECTION')
     return db[collection_name]
+
+def close_mongo_client():
+    global _client
+    if _client is not None:
+        _client.close()
+        _client = None
